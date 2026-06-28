@@ -1,0 +1,356 @@
+local ScreenGui = Instance.new("ScreenGui")
+local Main = Instance.new("Frame")
+local TopBar = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local CloseBtn = Instance.new("TextButton")
+local MinimizeBtn = Instance.new("TextButton")
+local TabContainer = Instance.new("Frame")
+local ContentContainer = Instance.new("Frame")
+local UICorner1 = Instance.new("UICorner")
+local UICorner2 = Instance.new("UICorner")
+
+-- Services
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Main GUI Setup
+ScreenGui.Name = "POOP_V1"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = playerGui
+
+-- Main Frame
+Main.Size = UDim2.new(0, 550, 0, 380)
+Main.Position = UDim2.new(0.5, -275, 0.5, -190)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+Main.BorderSizePixel = 0
+Main.Parent = ScreenGui
+Main.Active = true
+Main.Draggable = true
+UICorner1.CornerRadius = UDim.new(0, 10)
+UICorner1.Parent = Main
+
+-- Top Bar
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+TopBar.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = Main
+UICorner2.CornerRadius = UDim.new(0, 10)
+UICorner2.Parent = TopBar
+
+-- Title
+Title.Size = UDim2.new(1, -80, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "POOP | V1"
+Title.TextColor3 = Color3.fromRGB(180, 100, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+-- Close Button
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -38, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 12
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Parent = TopBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Minimize Button
+MinimizeBtn.Size = UDim2.new(0, 30, 0, 30)
+MinimizeBtn.Position = UDim2.new(1, -72, 0, 5)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.TextSize = 16
+MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.BorderSizePixel = 0
+MinimizeBtn.Parent = TopBar
+Instance.new("UICorner", MinimizeBtn).CornerRadius = UDim.new(0, 6)
+
+local minimized = false
+MinimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    TweenService:Create(Main, TweenInfo.new(0.3), {
+        Size = minimized and UDim2.new(0, 550, 0, 40) or UDim2.new(0, 550, 0, 380)
+    }):Play()
+end)
+
+-- Tab Buttons Container
+TabContainer.Size = UDim2.new(0, 130, 1, -50)
+TabContainer.Position = UDim2.new(0, 10, 0, 48)
+TabContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+TabContainer.BorderSizePixel = 0
+TabContainer.Parent = Main
+Instance.new("UICorner", TabContainer).CornerRadius = UDim.new(0, 8)
+
+-- Content Area
+ContentContainer.Size = UDim2.new(1, -160, 1, -50)
+ContentContainer.Position = UDim2.new(0, 148, 0, 48)
+ContentContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+ContentContainer.BorderSizePixel = 0
+ContentContainer.Parent = Main
+Instance.new("UICorner", ContentContainer).CornerRadius = UDim.new(0, 8)
+
+-- Helper: Create Tab Button
+local function createTabButton(name, yPos)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -10, 0, 35)
+    btn.Position = UDim2.new(0, 5, 0, yPos)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 42)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.TextSize = 13
+    btn.Font = Enum.Font.GothamSemibold
+    btn.BorderSizePixel = 0
+    btn.Parent = TabContainer
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    return btn
+end
+
+-- Helper: Create Page
+local function createPage()
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, -10, 1, -10)
+    page.Position = UDim2.new(0, 5, 0, 5)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.ScrollBarThickness = 3
+    page.ScrollBarImageColor3 = Color3.fromRGB(180, 100, 255)
+    page.Visible = false
+    page.Parent = ContentContainer
+    Instance.new("UIListLayout", page).Padding = UDim.new(0, 8)
+    return page
+end
+
+-- Helper: Section Label
+local function addLabel(page, text)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, 0, 0, 25)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = "— " .. text .. " —"
+    lbl.TextColor3 = Color3.fromRGB(180, 100, 255)
+    lbl.TextSize = 12
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextXAlignment = Enum.TextXAlignment.Center
+    lbl.Parent = page
+end
+
+-- Helper: Toggle
+local function addToggle(page, labelText, default)
+    local state = default or false
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, 0, 0, 32)
+    row.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+    row.BorderSizePixel = 0
+    row.Parent = page
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -60, 1, 0)
+    lbl.Position = UDim2.new(0, 10, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = labelText
+    lbl.TextColor3 = Color3.fromRGB(220, 220, 220)
+    lbl.TextSize = 13
+    lbl.Font = Enum.Font.Gotham
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = row
+
+    local toggleBg = Instance.new("Frame")
+    toggleBg.Size = UDim2.new(0, 40, 0, 20)
+    toggleBg.Position = UDim2.new(1, -48, 0.5, -10)
+    toggleBg.BackgroundColor3 = state and Color3.fromRGB(180, 100, 255) or Color3.fromRGB(60, 60, 80)
+    toggleBg.BorderSizePixel = 0
+    toggleBg.Parent = row
+    Instance.new("UICorner", toggleBg).CornerRadius = UDim.new(1, 0)
+
+    local circle = Instance.new("Frame")
+    circle.Size = UDim2.new(0, 14, 0, 14)
+    circle.Position = state and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
+    circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    circle.BorderSizePixel = 0
+    circle.Parent = toggleBg
+    Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text = ""
+    btn.Parent = toggleBg
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        TweenService:Create(toggleBg, TweenInfo.new(0.2), {
+            BackgroundColor3 = state and Color3.fromRGB(180, 100, 255) or Color3.fromRGB(60, 60, 80)
+        }):Play()
+        TweenService:Create(circle, TweenInfo.new(0.2), {
+            Position = state and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
+        }):Play()
+    end)
+end
+
+-- Helper: Slider
+local function addSlider(page, labelText, min, max, default)
+    local val = default or min
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, 0, 0, 48)
+    row.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+    row.BorderSizePixel = 0
+    row.Parent = page
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -50, 0, 20)
+    lbl.Position = UDim2.new(0, 10, 0, 4)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = labelText
+    lbl.TextColor3 = Color3.fromRGB(220, 220, 220)
+    lbl.TextSize = 13
+    lbl.Font = Enum.Font.Gotham
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = row
+
+    local valLbl = Instance.new("TextLabel")
+    valLbl.Size = UDim2.new(0, 40, 0, 20)
+    valLbl.Position = UDim2.new(1, -48, 0, 4)
+    valLbl.BackgroundTransparency = 1
+    valLbl.Text = tostring(val)
+    valLbl.TextColor3 = Color3.fromRGB(180, 100, 255)
+    valLbl.TextSize = 13
+    valLbl.Font = Enum.Font.GothamBold
+    valLbl.TextXAlignment = Enum.TextXAlignment.Right
+    valLbl.Parent = row
+
+    local track = Instance.new("Frame")
+    track.Size = UDim2.new(1, -20, 0, 6)
+    track.Position = UDim2.new(0, 10, 0, 32)
+    track.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+    track.BorderSizePixel = 0
+    track.Parent = row
+    Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new((val - min) / (max - min), 0, 1, 0)
+    fill.BackgroundColor3 = Color3.fromRGB(180, 100, 255)
+    fill.BorderSizePixel = 0
+    fill.Parent = track
+    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+
+    local knob = Instance.new("Frame")
+    knob.Size = UDim2.new(0, 14, 0, 14)
+    knob.Position = UDim2.new((val - min) / (max - min), -7, 0.5, -7)
+    knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    knob.BorderSizePixel = 0
+    knob.Parent = track
+    Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+    local dragging = false
+    knob.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true end end)
+    game:GetService("UserInputService").InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
+    game:GetService("UserInputService").InputChanged:Connect(function(i)
+        if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
+            local trackPos = track.AbsolutePosition.X
+            local trackSize = track.AbsoluteSize.X
+            local rel = math.clamp((i.Position.X - trackPos) / trackSize, 0, 1)
+            val = math.floor(min + (max - min) * rel)
+            valLbl.Text = tostring(val)
+            fill.Size = UDim2.new(rel, 0, 1, 0)
+            knob.Position = UDim2.new(rel, -7, 0.5, -7)
+        end
+    end)
+end
+
+-- Helper: Button
+local function addButton(page, labelText, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 34)
+    btn.BackgroundColor3 = Color3.fromRGB(180, 100, 255)
+    btn.Text = labelText
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 13
+    btn.Font = Enum.Font.GothamBold
+    btn.BorderSizePixel = 0
+    btn.Parent = page
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    btn.MouseButton1Click:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(120, 60, 200)}):Play()
+        task.delay(0.1, function()
+            TweenService:Create(btn, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(180, 100, 255)}):Play()
+        end)
+        if callback then callback() end
+    end)
+end
+
+-- === TABS & PAGES ===
+local tabs = {"Main", "Player", "Visual", "Misc"}
+local pages = {}
+local tabBtns = {}
+
+for i, name in ipairs(tabs) do
+    local page = createPage()
+    pages[name] = page
+    local btn = createTabButton(name, (i - 1) * 42 + 8)
+    tabBtns[name] = btn
+    btn.MouseButton1Click:Connect(function()
+        for _, p in pairs(pages) do p.Visible = false end
+        for _, b in pairs(tabBtns) do
+            TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(30, 30, 42)}):Play()
+        end
+        page.Visible = true
+        TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(180, 100, 255)}):Play()
+    end)
+end
+
+-- === MAIN TAB ===
+addLabel(pages["Main"], "General")
+addToggle(pages["Main"], "Enable Script", false)
+addButton(pages["Main"], "Say Hello", function()
+    game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync("hello friends!")
+end)
+addButton(pages["Main"], "Rejoin", function()
+    game:GetService("TeleportService"):Teleport(game.PlaceId, player)
+end)
+
+-- === PLAYER TAB ===
+addLabel(pages["Player"], "Movement")
+addSlider(pages["Player"], "Walk Speed", 16, 200, 16)
+addSlider(pages["Player"], "Jump Power", 50, 300, 50)
+addToggle(pages["Player"], "Infinite Jump", false)
+addToggle(pages["Player"], "Noclip", false)
+addLabel(pages["Player"], "Character")
+addButton(pages["Player"], "Reset Character", function()
+    player.Character:FindFirstChild("Humanoid"):TakeDamage(999)
+end)
+
+-- === VISUAL TAB ===
+addLabel(pages["Visual"], "Rendering")
+addToggle(pages["Visual"], "Fullbright", false)
+addToggle(pages["Visual"], "Show FPS", false)
+addSlider(pages["Visual"], "FOV", 70, 120, 70)
+addLabel(pages["Visual"], "UI")
+addToggle(pages["Visual"], "Hide UI", false)
+
+-- === MISC TAB ===
+addLabel(pages["Misc"], "Misc")
+addToggle(pages["Misc"], "Anti AFK", false)
+addButton(pages["Misc"], "Copy Place ID", function()
+    setclipboard(tostring(game.PlaceId))
+end)
+addButton(pages["Misc"], "Print Player Info", function()
+    print("Name:", player.Name, "| ID:", player.UserId)
+end)
+
+-- Show first tab by default
+pages["Main"].Visible = true
+TweenService:Create(tabBtns["Main"], TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(180, 100, 255)}):Play()
+
+print("POOP | V1 Loaded!")
